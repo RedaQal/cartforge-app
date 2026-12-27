@@ -19,6 +19,11 @@ credentials:
               id: github-pat
               username: ${GITHUB_OWNER}
               password: ${GITHUB_TOKEN}
+          - usernamePassword:
+              scope: GLOBAL
+              id: gitops-pat
+              username: ${GITHUB_OWNER}
+              password: ${GITOPS_TOKEN}
 unclassified:
   location:
     url: http://localhost:8090/

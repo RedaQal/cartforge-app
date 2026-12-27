@@ -13,15 +13,15 @@ services:
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD}
       GITHUB_OWNER: ${GITHUB_OWNER}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
-      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+      GITOPS_TOKEN: ${GITOPS_TOKEN}
+      KUBECONFIG: /secrets/kubeconfig
       MAVEN_OPTS: "-Djava.net.preferIPv4Stack=true -Dmaven.repo.local=/var/jenkins_home/.m2/repository"
       MAVEN_USER_HOME: /var/jenkins_home/.m2
       npm_config_cache: /var/jenkins_home/.npm
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
       - jenkins-home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./secrets:/secrets:ro
 
   registry:
     image: registry:2

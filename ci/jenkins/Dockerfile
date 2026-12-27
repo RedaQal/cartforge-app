@@ -16,6 +16,13 @@ COPY --from=node:24-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
+# kubectl (same version as the local client) and Helm
+ARG KUBECTL_VERSION=v1.36.1
+RUN curl -fsSLo /usr/local/bin/kubectl \
+      "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/$(dpkg --print-architecture)/kubectl" \
+ && chmod +x /usr/local/bin/kubectl
+COPY --from=alpine/helm /usr/bin/helm /usr/local/bin/helm
+
 USER jenkins
 
 COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
