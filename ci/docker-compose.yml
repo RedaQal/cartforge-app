@@ -13,15 +13,34 @@ services:
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD}
       GITHUB_OWNER: ${GITHUB_OWNER}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
-      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+      GITOPS_TOKEN: ${GITOPS_TOKEN}
+      KUBECONFIG: /secrets/kubeconfig
+      # Docker-in-Docker: builds and Testcontainers talk to this sidecar daemon
+      DOCKER_HOST: tcp://docker:2375
       MAVEN_OPTS: "-Djava.net.preferIPv4Stack=true -Dmaven.repo.local=/var/jenkins_home/.m2/repository"
       MAVEN_USER_HOME: /var/jenkins_home/.m2
       npm_config_cache: /var/jenkins_home/.npm
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
       - jenkins-home:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
+      - ./secrets:/secrets:ro
+    networks:
+      - default
+      # Minikube profile network: lets kubectl reach the cluster API
+      - shop
+
+  # Private Docker daemon for Jenkins builds (not the host daemon)
+  docker:
+    image: docker:29-dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    command:
+      - "--host=tcp://0.0.0.0:2375"
+      - "--host=unix:///var/run/docker.sock"
+      - "--tls=false"
+      - "--insecure-registry=registry:5000"
+    volumes:
+      - docker-data:/var/lib/docker
 
   registry:
     image: registry:2
@@ -29,7 +48,17 @@ services:
       - "5000:5000"
     volumes:
       - registry-data:/var/lib/registry
+    networks:
+      default: {}
+      shop:
+        aliases:
+          - registry
+
+networks:
+  shop:
+    external: true
 
 volumes:
   jenkins-home:
+  docker-data:
   registry-data:
