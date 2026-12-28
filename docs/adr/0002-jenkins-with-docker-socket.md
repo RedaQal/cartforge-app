@@ -1,6 +1,6 @@
 # 2. Run Jenkins in Docker with the host Docker socket mounted
 
-Status: Accepted
+Status: Superseded by [ADR 0005](0005-jenkins-builds-in-docker-in-docker.md)
 
 ## Context
 

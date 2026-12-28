@@ -1,6 +1,6 @@
 # 4. Use the CI registry from the cluster as registry:5000
 
-Status: Accepted
+Status: Accepted (networking amended by [ADR 0005](0005-jenkins-builds-in-docker-in-docker.md))
 
 ## Context
 
@@ -14,4 +14,4 @@ The registry container joins the Minikube Docker network under the alias `regist
 
 - Images are pushed as `localhost:5000/...` and pulled as `registry:5000/...`, so the same image carries two names. Re-tagging is needed when loading images manually.
 - The registry is plain HTTP without authentication: acceptable on a local machine only. A real setup uses TLS and credentials.
-- The network connection must be repeated if the registry container is recreated (handled by `minikube-up.sh`).
+- The network connection is owned by `ci/docker-compose.yml` (external `shop` network with alias `registry`), so Compose restores it whenever the registry container is recreated; `scripts/minikube-up.sh` still has an idempotent fallback connect.
