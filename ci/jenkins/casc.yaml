@@ -27,3 +27,44 @@ credentials:
 unclassified:
   location:
     url: http://localhost:8090/
+jobs:
+  - script: |
+      multibranchPipelineJob('cartforge-app') {
+        description('CartForge CI/CD - branches, pull requests and release tags')
+
+        configure { project ->
+          def data = project.children().find { it.name() == 'sources' }.children().find { it.name() == 'data' }
+          data.children().clear()
+          def branchSource = new Node(data, 'jenkins.branch.BranchSource')
+          def source = new Node(branchSource, 'source', [class: 'org.jenkinsci.plugins.github_branch_source.GitHubSCMSource'])
+          new Node(source, 'id', 'cartforge-app-github')
+          new Node(source, 'apiUri', 'https://api.github.com')
+          new Node(source, 'credentialsId', 'github-pat')
+          new Node(source, 'repoOwner', 'RedaQal')
+          new Node(source, 'repository', 'cartforge-app')
+          def traits = new Node(source, 'traits')
+          def branchTrait = new Node(traits, 'org.jenkinsci.plugins.github__branch__source.BranchDiscoveryTrait')
+          new Node(branchTrait, 'strategyId', 3)
+          def prTrait = new Node(traits, 'org.jenkinsci.plugins.github__branch__source.OriginPullRequestDiscoveryTrait')
+          new Node(prTrait, 'strategyId', 2)
+          new Node(traits, 'org.jenkinsci.plugins.github__branch__source.TagDiscoveryTrait')
+          new Node(source, 'includes', '*')
+          new Node(source, 'excludes', '')
+          def strategy = new Node(branchSource, 'strategy', [class: 'jenkins.branch.DefaultBranchPropertyStrategy'])
+          new Node(strategy, 'properties', [class: 'empty-list'])
+
+          def prune = project.children().find { it.name() == 'orphanedItemStrategy' }
+            .children().find { it.name() == 'pruneDeadBranches' }
+          prune.value = true
+          def triggers = project.children().find { it.name() == 'triggers' }
+          def trigger = new Node(triggers, 'com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger')
+          new Node(trigger, 'spec', '* * * * *')
+          new Node(trigger, 'interval', 300000)
+        }
+
+        factory {
+          workflowBranchProjectFactory {
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
