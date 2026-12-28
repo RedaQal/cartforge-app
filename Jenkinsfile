@@ -14,7 +14,7 @@ pipeline {
   }
 
   environment {
-    REGISTRY = 'localhost:5000'
+    REGISTRY = 'registry:5000'
   }
 
   stages {
