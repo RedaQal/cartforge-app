@@ -18,6 +18,11 @@ services:
       MAVEN_OPTS: "-Djava.net.preferIPv4Stack=true -Dmaven.repo.local=/var/jenkins_home/.m2/repository"
       MAVEN_USER_HOME: /var/jenkins_home/.m2
       npm_config_cache: /var/jenkins_home/.npm
+      # Docker-outside-of-Docker: Testcontainers creates sibling containers on
+      # the host daemon. Ryuk is unreachable from this container's networks and
+      # the mapped DB port must be reached through the host bridge gateway.
+      TESTCONTAINERS_RYUK_DISABLED: "true"
+      TESTCONTAINERS_HOST_OVERRIDE: "172.17.0.1"
     volumes:
       - jenkins-home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
