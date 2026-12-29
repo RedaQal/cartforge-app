@@ -226,6 +226,10 @@ git push origin v0.1.0
 
 Then open Jenkins, watch the `v0.1.0` job deploy staging and pause at **Approve production**, check `http://staging.shop.local`, and approve to promote to `http://shop.local`. Locally, add `127.0.0.1 dev.shop.local staging.shop.local shop.local` to the Windows hosts file and keep `minikube -p shop tunnel` running.
 
+![Jenkins Pipeline Graph View for the v0.1.0 release](docs/images/jenkins-v0.1.0-release.png)
+
+*The `v0.1.0` release pipeline on commit `376952c`, shown in Jenkins Pipeline Graph View. Build, test, Docker build, Trivy scan, Push and Deploy dev are skipped because the images were already built and deployed from `main`; the release run checks that the images exist, deploys staging, waits at the manual **Approve production** gate, then promotes the same images to production. Total run time: 3 minutes 8 seconds.*
+
 ## Kubernetes deployment
 
 The chart, per-environment values and cluster bootstrap scripts live in [cartforge-gitops](https://github.com/RedaQal/cartforge-gitops). Jenkins builds and pushes images tagged with the git SHA, and the deployed version is a value stored in that repo.
